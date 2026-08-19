@@ -1,0 +1,30 @@
+@model Dashboard.Models.ErrorViewModel
+@{
+    ViewData["Title"] = "Error inesperado";
+}
+
+<div class="text-center py-5">
+    <p style="font-size:3rem;">⚠️</p>
+    <h1 class="text-danger">Ocurrió un error inesperado</h1>
+    <p class="text-muted mt-3">
+        El servidor encontró un problema al procesar la solicitud.
+    </p>
+
+    @if (Model?.ShowRequestId == true)
+    {
+        <p class="mt-2">
+            <strong>ID de solicitud:</strong> <code>@Model.RequestId</code>
+        </p>
+    }
+
+    <div class="mt-4">
+        <a asp-controller="Ventas" asp-action="Index" class="btn btn-outline-primary">
+            Volver al dashboard
+        </a>
+    </div>
+
+    <p class="text-muted mt-5" style="font-size:0.8rem;">
+        Si el error persiste, verifique que MySQL esté en ejecución y que
+        <code>dashboard/appsettings.json</code> tenga las credenciales correctas.
+    </p>
+</div>

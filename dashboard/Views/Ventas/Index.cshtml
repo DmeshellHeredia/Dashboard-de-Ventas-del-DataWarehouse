@@ -1,0 +1,447 @@
+@model Dashboard.Models.VentasViewModel
+@{
+    Layout = null;
+    var panelJson = System.Text.Json.JsonSerializer.Serialize(new
+    {
+        meses       = Model.PorMes.Select(m => m.Periodo).ToArray(),
+        ingresosMes = Model.PorMes.Select(m => m.IngresosTotal).ToArray(),
+        categorias  = Model.PorCategoria.Select(c => c.Categoria).ToArray(),
+        ingresosCat = Model.PorCategoria.Select(c => c.IngresosTotal).ToArray(),
+        nombresTop  = Model.TopProductos.Select(p => p.NombreProducto).ToArray(),
+        ingresosTop = Model.TopProductos.Select(p => p.IngresosTotal).ToArray(),
+        estados     = Model.PorEstado.Select(e => e.Estado).ToArray(),
+        cantEstados = Model.PorEstado.Select(e => e.Cantidad).ToArray(),
+        participCatLabels = Model.ParticipacionCat.Select(c => c.Categoria).ToArray(),
+        participCatData   = Model.ParticipacionCat.Select(c => c.Porcentaje).ToArray(),
+        crecMeses = Model.Crecimiento.Select(c => c.Periodo).ToArray(),
+        crecData  = Model.Crecimiento.Select(c => c.CrecimientoPct).ToArray(),
+        ciudades  = Model.PorCiudad.Select(c => c.Ciudad).ToArray(),
+        ingCiudad = Model.PorCiudad.Select(c => c.IngresosTotal).ToArray(),
+        trimestres = Model.PorTrimestre.Select(t => t.Periodo).ToArray(),
+        ingTrim    = Model.PorTrimestre.Select(t => t.IngresosTotal).ToArray(),
+    });
+
+    decimal maxCat = Model.PorCategoria.Any() ? Model.PorCategoria.Max(c => c.IngresosTotal) : 1m;
+    int totalUnidades = Model.PorCategoria.Sum(c => c.UnidadesVendidas);
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Dashboard de análisis de ventas — KPIs, ingresos mensuales, top productos y estados de órdenes." />
+    <title>Dashboard de Ventas — Ventas ETL</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+</head>
+<body>
+
+@if (Model.TieneError)
+{
+    <div class="state-wrap">
+        <div class="state-card s-err" role="alert" aria-live="assertive">
+            <span class="s-ico" aria-hidden="true">⚠️</span>
+            <h1 class="s-title">No se pudo cargar el dashboard</h1>
+            <p class="s-desc">@Model.MensajeError</p>
+            <p class="s-desc" style="margin-bottom:6px;"><strong>Causas probables:</strong></p>
+            <ul class="s-causes">
+                <li>MySQL Server no está en ejecución</li>
+                <li>Las credenciales en <code>dashboard/appsettings.json</code> son incorrectas</li>
+                <li>La base <code>ventas_analitico</code> no existe (ejecute los scripts SQL primero)</li>
+            </ul>
+            <p class="s-desc" style="margin-bottom:6px;">Ejecute el ETL para cargar datos:</p>
+            <div class="s-cmd">dotnet run --project src/EtlServicio</div>
+        </div>
+    </div>
+}
+else if (Model.SinDatos)
+{
+    <div class="state-wrap">
+        <div class="state-card s-empty" role="status">
+            <span class="s-ico" aria-hidden="true">📂</span>
+            <h1 class="s-title">No hay datos disponibles</h1>
+            <p class="s-desc">La base de datos está accesible pero <code>ventas_analitico</code> está vacía. Ejecute primero el proceso ETL:</p>
+            <div class="s-cmd">dotnet run --project src/EtlServicio</div>
+            <p class="s-desc" style="margin-top:14px; font-size:0.78rem;">Una vez completado, recargue esta página (F5).</p>
+        </div>
+    </div>
+}
+else
+{
+<div class="app-shell">
+
+    <!-- Topbar móvil -->
+    <div class="mobile-top">
+        <div class="brand-ico" aria-hidden="true"><i class="bi bi-bar-chart-fill" style="color:#fff;"></i></div>
+        <span>Ventas ETL</span>
+        <span class="mobile-top-right">Dashboard</span>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" aria-label="Navegación principal">
+        <div class="sidebar-brand">
+            <div class="brand-ico" aria-hidden="true"><i class="bi bi-bar-chart-fill" style="color:#fff;"></i></div>
+            <div class="brand-name">Ventas ETL</div>
+        </div>
+
+        <div class="sb-label">Menú</div>
+        <nav class="sidebar-nav">
+            <a class="nav-it active" href="/Ventas" aria-current="page">
+                <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i> Dashboard
+            </a>
+            <a class="nav-it" href="/Reporte">
+                <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Reporte
+            </a>
+            <a class="nav-it" href="/Productos">
+                <i class="bi bi-box-seam" aria-hidden="true"></i> Productos
+            </a>
+            <a class="nav-it" href="/Clientes">
+                <i class="bi bi-people" aria-hidden="true"></i> Clientes
+            </a>
+        </nav>
+
+        <div class="sb-label">Sistema</div>
+        <nav class="sidebar-nav">
+            <a class="nav-it" href="/Configuracion">
+                <i class="bi bi-gear" aria-hidden="true"></i> Configuración
+            </a>
+            <a class="nav-it" href="/Acerca">
+                <i class="bi bi-info-circle" aria-hidden="true"></i> Acerca de
+            </a>
+        </nav>
+
+        <div class="sb-foot">
+            <div class="sb-foot-title">ETL Analytics</div>
+            <div class="sb-foot-sub">
+                Datos desde <code style="color:#93c5fd;">ventas_analitico</code>
+                @if (Model.FechaCarga.HasValue)
+                {
+                    <br /><span>Última carga: @Model.FechaCarga.Value.ToString("HH:mm")</span>
+                }
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content" role="main">
+
+        <!-- Header -->
+        <header class="page-head">
+            <div>
+                <h1>Dashboard de Ventas</h1>
+                <p class="sub">Indicadores generados desde el proceso ETL —
+                @if (!string.IsNullOrEmpty(Model.Resumen.PrimerVenta) && !string.IsNullOrEmpty(Model.Resumen.UltimaVenta))
+                {
+                    <span>período <strong>@Model.Resumen.PrimerVenta</strong> al <strong>@Model.Resumen.UltimaVenta</strong></span>
+                }
+                else
+                {
+                    <span>sin período definido</span>
+                }
+                </p>
+            </div>
+            <div class="head-right">
+                <span class="tech-badge">MySQL · .NET 8 · Chart.js</span>
+                @if (Model.FechaCarga.HasValue)
+                {
+                    <span class="last-load">Última carga: @Model.FechaCarga.Value.ToString("dd/MM/yyyy HH:mm:ss")</span>
+                }
+                else
+                {
+                    <span class="last-load">Última carga no disponible</span>
+                }
+            </div>
+        </header>
+
+        <!-- KPIs -->
+        <section class="kpi-row" aria-label="Indicadores principales">
+            <div class="kpi kpi-b">
+                <div class="kpi-top">
+                    <span class="kpi-lbl">Órdenes confirmadas</span>
+                    <span class="kpi-ico" aria-hidden="true"><i class="bi bi-receipt"></i></span>
+                </div>
+                <div class="kpi-val">@Model.Resumen.TotalOrdenes.ToString("N0")</div>
+                <div class="kpi-note">Solo Shipped y Delivered</div>
+            </div>
+            <div class="kpi kpi-v">
+                <div class="kpi-top">
+                    <span class="kpi-lbl">Clientes con compras</span>
+                    <span class="kpi-ico" aria-hidden="true"><i class="bi bi-people"></i></span>
+                </div>
+                <div class="kpi-val">@Model.Resumen.ClientesActivos.ToString("N0")</div>
+                <div class="kpi-note">Con al menos una orden válida</div>
+            </div>
+            <div class="kpi kpi-g">
+                <div class="kpi-top">
+                    <span class="kpi-lbl">Ingresos confirmados</span>
+                    <span class="kpi-ico" aria-hidden="true"><i class="bi bi-cash-stack"></i></span>
+                </div>
+                <div class="kpi-val">$@Model.Resumen.IngresosTotal.ToString("N0")</div>
+                <div class="kpi-note">Suma de líneas válidas</div>
+            </div>
+            <div class="kpi kpi-a">
+                <div class="kpi-top">
+                    <span class="kpi-lbl">Ticket promedio</span>
+                    <span class="kpi-ico" aria-hidden="true"><i class="bi bi-graph-up"></i></span>
+                </div>
+                <div class="kpi-val">$@Model.Resumen.TicketPromedio.ToString("N2")</div>
+                <div class="kpi-note">Por línea de detalle</div>
+            </div>
+        </section>
+
+        <!-- Gráficos -->
+        <section class="charts-area" aria-label="Gráficos de ventas">
+
+            <!-- Evolución mensual (ancho completo) -->
+            <article class="chart-card">
+                <div class="chart-hd">
+                    <div>
+                        <div class="chart-title">Evolución mensual de ingresos</div>
+                        <div class="chart-sub">Ingresos confirmados (Shipped y Delivered) por mes</div>
+                    </div>
+                </div>
+                <div role="img" aria-label="Gráfico de línea de ingresos mensuales confirmados a lo largo del tiempo">
+                    <canvas id="grafIngresosMes" aria-hidden="true" height="100"></canvas>
+                </div>
+                @if (Model.PorMes.Any())
+                {
+                    <details class="chart-details">
+                        <summary>Ver datos en tabla</summary>
+                        <table class="fallback-tbl">
+                            <thead><tr><th scope="col">Mes</th><th scope="col" class="tr">Ingresos</th><th scope="col" class="tr">Órdenes</th></tr></thead>
+                            <tbody>
+                                @foreach (var m in Model.PorMes)
+                                {
+                                    <tr>
+                                        <td>@m.Periodo</td>
+                                        <td class="tr">$@m.IngresosTotal.ToString("N2")</td>
+                                        <td class="tr">@m.TotalOrdenes.ToString("N0")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </details>
+                }
+            </article>
+
+            <!-- Fila: categorías + top productos -->
+            <div class="charts-row">
+                <article class="chart-card">
+                    <div class="chart-hd">
+                        <div>
+                            <div class="chart-title">Ingresos por categoría</div>
+                            <div class="chart-sub">Distribución de ingresos por categoría de producto</div>
+                        </div>
+                    </div>
+                    <div role="img" aria-label="Gráfico de barras con los ingresos confirmados agrupados por categoría de producto">
+                        <canvas id="grafCategorias" aria-hidden="true" height="180"></canvas>
+                    </div>
+                </article>
+
+                <article class="chart-card">
+                    <div class="chart-hd">
+                        <div>
+                            <div class="chart-title">Top 10 productos por ingresos</div>
+                            <div class="chart-sub">Productos que generan más ingresos confirmados</div>
+                        </div>
+                    </div>
+                    <div role="img" aria-label="Gráfico de barras horizontales con los 10 productos que generan más ingresos confirmados">
+                        <canvas id="grafTopProductos" aria-hidden="true" height="180"></canvas>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Tabla detalle -->
+            <article class="chart-card">
+                <div class="chart-hd">
+                    <div>
+                        <div class="chart-title">Detalle — Top 10 productos</div>
+                        <div class="chart-sub">Unidades vendidas e ingresos confirmados por producto</div>
+                    </div>
+                </div>
+                <div class="tbl-scroll">
+                    <table class="data-tbl">
+                        <thead>
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Producto</th>
+                                <th scope="col">Categoría</th>
+                                <th scope="col" class="tr">Unidades</th>
+                                <th scope="col" class="tr">Ingresos</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.TopProductos.Count; i++)
+                            {
+                                var p = Model.TopProductos[i];
+                                <tr>
+                                    <td class="rank">@(i + 1)</td>
+                                    <td>@p.NombreProducto</td>
+                                    <td><span class="cat-pill">@p.Categoria</span></td>
+                                    <td class="tr">@p.UnidadesVendidas.ToString("N0")</td>
+                                    <td class="tr rev">$@p.IngresosTotal.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <!-- Fila: participación por categoría + crecimiento mensual -->
+            <div class="charts-row">
+                <article class="chart-card">
+                    <div class="chart-hd">
+                        <div>
+                            <div class="chart-title">Participación por categoría</div>
+                            <div class="chart-sub">% de los ingresos confirmados que aporta cada categoría</div>
+                        </div>
+                    </div>
+                    <div role="img" aria-label="Gráfico de dona con el porcentaje de ingresos por categoría">
+                        <canvas id="grafParticipCat" aria-hidden="true" height="180"></canvas>
+                    </div>
+                </article>
+
+                <article class="chart-card">
+                    <div class="chart-hd">
+                        <div>
+                            <div class="chart-title">Crecimiento mensual de ingresos</div>
+                            <div class="chart-sub">Variación % respecto al mes anterior</div>
+                        </div>
+                    </div>
+                    <div role="img" aria-label="Gráfico de barras con el crecimiento porcentual mensual de ingresos">
+                        <canvas id="grafCrecimiento" aria-hidden="true" height="180"></canvas>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Fila: ventas por ciudad + por trimestre -->
+            <div class="charts-row">
+                <article class="chart-card">
+                    <div class="chart-hd">
+                        <div>
+                            <div class="chart-title">Top 10 ciudades por ingresos</div>
+                            <div class="chart-sub">Ingresos confirmados por ciudad del cliente</div>
+                        </div>
+                    </div>
+                    <div role="img" aria-label="Gráfico de barras horizontales con las 10 ciudades de mayores ingresos">
+                        <canvas id="grafCiudades" aria-hidden="true" height="180"></canvas>
+                    </div>
+                </article>
+
+                <article class="chart-card">
+                    <div class="chart-hd">
+                        <div>
+                            <div class="chart-title">Ingresos por trimestre</div>
+                            <div class="chart-sub">Tendencia trimestral de ingresos confirmados</div>
+                        </div>
+                    </div>
+                    <div role="img" aria-label="Gráfico de barras con los ingresos por trimestre">
+                        <canvas id="grafTrimestre" aria-hidden="true" height="180"></canvas>
+                    </div>
+                </article>
+            </div>
+
+        </section>
+
+        <!-- Footer -->
+        <footer class="page-foot" role="contentinfo">
+            <span>Fuente: <strong>ventas_analitico</strong> (MySQL)</span>
+            <span>·</span>
+            <span>Filtro de ingresos: <strong>Shipped</strong> y <strong>Delivered</strong> (excluye Pending y Cancelled)</span>
+            <span>·</span>
+            <span>Vista base: <code>vw_detalle_ventas_validas</code></span>
+        </footer>
+
+    </main>
+
+    <!-- PANEL DERECHO -->
+    <aside class="right-panel" aria-label="Estadísticas secundarias">
+
+        <!-- Resumen de productos -->
+        <div class="panel-card">
+            <div class="panel-title">Resumen de productos</div>
+            <div class="panel-sub">Total unidades vendidas y categorías líderes</div>
+
+            <div style="font-size:1.5rem; font-weight:700; color:var(--violet); line-height:1;">
+                @totalUnidades.ToString("N0")
+            </div>
+            <div style="font-size:0.72rem; color:var(--text-3); margin-bottom:14px;">unidades vendidas (Shipped + Delivered)</div>
+
+            @if (Model.PorCategoria.Any())
+            {
+                <div class="cat-list">
+                    @foreach (var c in Model.PorCategoria.Take(4))
+                    {
+                        var pct = maxCat > 0 ? (double)(c.IngresosTotal / maxCat) * 100 : 0;
+                        <div>
+                            <div class="cat-row">
+                                <span class="cat-name">@c.Categoria</span>
+                                <span class="cat-val">$@c.IngresosTotal.ToString("N0")</span>
+                            </div>
+                            <div class="cat-bar"><div class="cat-fill" style="width:@pct.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%; background:var(--violet);"></div></div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Distribución de órdenes -->
+        <div class="panel-card">
+            <div class="panel-title">Distribución de órdenes</div>
+            <div class="panel-sub">Todos los estados — incluye Pending y Cancelled</div>
+
+            <div role="img" aria-label="Gráfico de dona con la distribución porcentual de estados de órdenes">
+                <canvas id="grafEstados" aria-hidden="true" height="160"></canvas>
+            </div>
+
+            @if (Model.PorEstado.Any())
+            {
+                <div class="status-list">
+                    @foreach (var e in Model.PorEstado)
+                    {
+                        var dotClass = (new[] { "Shipped", "Delivered", "Pending", "Cancelled" }.Contains(e.Estado))
+                            ? "dot-" + e.Estado
+                            : "dot-other";
+                        <div class="status-row">
+                            <span class="s-dot @dotClass" aria-hidden="true"></span>
+                            <span class="s-name">@e.Estado</span>
+                            <span class="s-cnt">@e.Cantidad.ToString("N0")</span>
+                            <span class="s-pct">@e.Porcentaje.ToString("N1")%</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Top 3 productos -->
+        @if (Model.TopProductos.Any())
+        {
+            <div class="panel-card">
+                <div class="panel-title">Top 3 productos</div>
+                <div class="panel-sub">Mayor ingreso confirmado</div>
+                <div class="cat-list" style="margin-top:6px;">
+                    @foreach (var p in Model.TopProductos.Take(3))
+                    {
+                        <div>
+                            <div class="cat-row">
+                                <span class="cat-name" style="max-width:180px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:inline-block;">@p.NombreProducto</span>
+                                <span class="cat-val" style="color:var(--green);">$@p.IngresosTotal.ToString("N0")</span>
+                            </div>
+                            <div style="font-size:0.7rem; color:var(--text-3);">@p.UnidadesVendidas.ToString("N0") unidades · @p.Categoria</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+    </aside>
+
+</div>
+
+<script>window.PANEL = @Html.Raw(panelJson);</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="~/js/panel.js" asp-append-version="true"></script>
+}
+
+</body>
+</html>

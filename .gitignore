@@ -1,0 +1,50 @@
+#  Credenciales y configuración local
+# Copiar appsettings.example.json → appsettings.json y configurar credenciales locales.
+appsettings.json
+appsettings.Development.json
+appsettings.Production.json
+
+#  Variables de entorno
+.env
+.env.local
+.env.*.local
+
+#  Binarios y artefactos de compilación .NET 
+bin/
+obj/
+
+#  Visual Studio y riders 
+.vs/
+.idea/
+*.user
+*.suo
+*.userprefs
+
+# Reportes generados automáticamente por el ETL
+# Se regeneran al ejecutar el pipeline localmente; no deben versionarse.
+reportes/reporte_calidad_datos.md
+reportes/reporte_trazabilidad_etl.md
+reportes/reporte_prueba_rendimiento_staging.md
+reportes/tmp_*.md
+reportes/*.log
+reportes/revision_tecnica_actual.md
+# Reporte de auditoría de seguridad — contiene contraseñas de desarrollo locales
+reportes/SEGURIDAD_PUBLICACION.md
+
+#  Archivos de sistema 
+.DS_Store
+Thumbs.db
+desktop.ini
+
+#  Secretos de usuario .NET 
+secrets.json
+
+documentos/Proyecto_Analisis_Ventas_ETL.pdf
+
+documentos/SRS_Analisis_Ventas_ETL.pdf
+
+reportes/CAMBIOS_APLICADOS.md
+reportes/REPORTE_CORRECCIONES_MENORES.md
+reportes/REPORTE_LIMPIEZA_DOCUMENTACION.md
+reportes/REPORTE_MEJORAS_DASHBOARD.md
+reportes/REPORTE_CI.md

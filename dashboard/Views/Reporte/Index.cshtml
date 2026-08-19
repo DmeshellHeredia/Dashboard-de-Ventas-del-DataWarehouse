@@ -1,0 +1,232 @@
+@model Dashboard.Models.ReporteViewModel
+@{
+    Layout = null;
+    var ultima = Model.UltimaEjecucion;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Historial de ejecuciones del pipeline ETL." />
+    <title>Reporte ETL — Ventas ETL</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+</head>
+<body>
+
+@if (Model.TieneError)
+{
+    <div class="state-wrap">
+        <div class="state-card s-err" role="alert" aria-live="assertive">
+            <span class="s-ico" aria-hidden="true">⚠️</span>
+            <h1 class="s-title">No se pudo cargar el reporte</h1>
+            <p class="s-desc">@Model.MensajeError</p>
+            <p class="s-desc"><strong>Causas probables:</strong></p>
+            <ul class="s-causes">
+                <li>MySQL Server no está en ejecución</li>
+                <li>La vista <code>vw_ejecuciones_etl</code> no existe aún (ejecutar script 04)</li>
+                <li>El ETL no ha registrado ninguna ejecución todavía</li>
+            </ul>
+        </div>
+    </div>
+}
+else
+{
+<div class="app-shell-2col">
+
+    <!-- Topbar móvil -->
+    <div class="mobile-top">
+        <div class="brand-ico" aria-hidden="true"><i class="bi bi-bar-chart-fill" style="color:#fff;"></i></div>
+        <span>Ventas ETL</span>
+        <span class="mobile-top-right">Reporte</span>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" aria-label="Navegación principal">
+        <div class="sidebar-brand">
+            <div class="brand-ico" aria-hidden="true"><i class="bi bi-bar-chart-fill" style="color:#fff;"></i></div>
+            <div class="brand-name">Ventas ETL</div>
+        </div>
+
+        <div class="sb-label">Menú</div>
+        <nav class="sidebar-nav">
+            <a class="nav-it" href="/Ventas">
+                <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i> Dashboard
+            </a>
+            <a class="nav-it active" href="/Reporte" aria-current="page">
+                <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Reporte
+            </a>
+            <a class="nav-it" href="/Productos">
+                <i class="bi bi-box-seam" aria-hidden="true"></i> Productos
+            </a>
+            <a class="nav-it" href="/Clientes">
+                <i class="bi bi-people" aria-hidden="true"></i> Clientes
+            </a>
+        </nav>
+
+        <div class="sb-label">Sistema</div>
+        <nav class="sidebar-nav">
+            <a class="nav-it" href="/Configuracion">
+                <i class="bi bi-gear" aria-hidden="true"></i> Configuración
+            </a>
+            <a class="nav-it" href="/Acerca">
+                <i class="bi bi-info-circle" aria-hidden="true"></i> Acerca de
+            </a>
+        </nav>
+
+        <div class="sb-foot">
+            <div class="sb-foot-title">ETL Analytics</div>
+            <div class="sb-foot-sub">
+                Fuente: <code style="color:#93c5fd;">ctrl_ejecuciones_etl</code>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content" role="main">
+
+        <!-- Header -->
+        <header class="page-head">
+            <div>
+                <h1>Reporte de Ejecuciones ETL</h1>
+                <p class="sub">Historial del pipeline — últimas 20 ejecuciones desde <code>ctrl_ejecuciones_etl</code></p>
+            </div>
+            <div class="head-right">
+                <span class="tech-badge">ventas_staging → ventas_analitico</span>
+            </div>
+        </header>
+
+        @if (Model.SinEjecuciones)
+        {
+            <!-- Estado vacío -->
+            <div class="chart-card" style="text-align:center; padding:48px 24px;">
+                <div style="font-size:2.5rem; margin-bottom:12px;" aria-hidden="true">📋</div>
+                <div style="font-size:1rem; font-weight:700; color:var(--text); margin-bottom:6px;">No hay ejecuciones ETL registradas</div>
+                <div style="font-size:0.82rem; color:var(--text-2);">Ejecute el pipeline ETL para ver el historial aquí.</div>
+                <div class="s-cmd" style="max-width:400px; margin:16px auto 0;">dotnet run --project src/EtlServicio</div>
+            </div>
+        }
+        else
+        {
+            <!-- Cards de resumen -->
+            @if (ultima is not null)
+            {
+            <section class="kpi-row" aria-label="Resumen última ejecución">
+                <div class="kpi kpi-b">
+                    <div class="kpi-top">
+                        <span class="kpi-lbl">Última ejecución</span>
+                        <span class="kpi-ico" aria-hidden="true"><i class="bi bi-clock-history"></i></span>
+                    </div>
+                    <div class="kpi-val" style="font-size:1rem;">@ultima.FechaInicio.ToString("dd/MM HH:mm")</div>
+                    <div class="kpi-note">@ultima.DuracionFormateada · <span class="badge-estado @ultima.ClaseBadge">@ultima.Estado</span></div>
+                </div>
+                <div class="kpi kpi-v">
+                    <div class="kpi-top">
+                        <span class="kpi-lbl">Registros leídos</span>
+                        <span class="kpi-ico" aria-hidden="true"><i class="bi bi-database"></i></span>
+                    </div>
+                    <div class="kpi-val">@ultima.RegistrosLeidos.ToString("N0")</div>
+                    <div class="kpi-note">Última ejecución</div>
+                </div>
+                <div class="kpi kpi-g">
+                    <div class="kpi-top">
+                        <span class="kpi-lbl">Válidos</span>
+                        <span class="kpi-ico" aria-hidden="true"><i class="bi bi-check-circle"></i></span>
+                    </div>
+                    <div class="kpi-val">@ultima.RegistrosValidos.ToString("N0")</div>
+                    <div class="kpi-note">Última ejecución</div>
+                </div>
+                <div class="kpi kpi-a">
+                    <div class="kpi-top">
+                        <span class="kpi-lbl">Rechazados</span>
+                        <span class="kpi-ico" aria-hidden="true"><i class="bi bi-x-circle"></i></span>
+                    </div>
+                    <div class="kpi-val">@ultima.RegistrosRechazados.ToString("N0")</div>
+                    <div class="kpi-note">Última ejecución</div>
+                </div>
+            </section>
+            }
+
+            <!-- Tabla de ejecuciones -->
+            <article class="chart-card">
+                <div class="chart-hd">
+                    <div>
+                        <div class="chart-title">Historial de ejecuciones</div>
+                        <div class="chart-sub">Últimas @Model.Ejecuciones.Count ejecuciones registradas</div>
+                    </div>
+                </div>
+                <div class="tbl-scroll">
+                    <table class="data-tbl" aria-label="Historial de ejecuciones ETL">
+                        <thead>
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Proceso</th>
+                                <th scope="col">Inicio</th>
+                                <th scope="col">Fin</th>
+                                <th scope="col" class="tr">Duración</th>
+                                <th scope="col" class="tr">Leídos</th>
+                                <th scope="col" class="tr">Válidos</th>
+                                <th scope="col" class="tr">Rechazados</th>
+                                <th scope="col">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var e in Model.Ejecuciones)
+                            {
+                                <tr>
+                                    <td class="rank">@e.EjecucionId</td>
+                                    <td>@e.NombreProceso</td>
+                                    <td style="white-space:nowrap; font-size:0.8rem;">@e.FechaInicio.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                    <td style="white-space:nowrap; font-size:0.8rem;">
+                                        @(e.FechaFin.HasValue ? e.FechaFin.Value.ToString("HH:mm:ss") : "—")
+                                    </td>
+                                    <td class="tr">@e.DuracionFormateada</td>
+                                    <td class="tr">@e.RegistrosLeidos.ToString("N0")</td>
+                                    <td class="tr" style="color:var(--green);">@e.RegistrosValidos.ToString("N0")</td>
+                                    <td class="tr" style="color:@(e.RegistrosRechazados > 0 ? "var(--rose)" : "var(--text-3)");">@e.RegistrosRechazados.ToString("N0")</td>
+                                    <td><span class="badge-estado @e.ClaseBadge">@e.Estado</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (Model.Ejecuciones.Any(e => !string.IsNullOrWhiteSpace(e.Mensaje)))
+                {
+                    <details class="chart-details" style="margin-top:12px;">
+                        <summary>Ver mensajes de ejecución</summary>
+                        <table class="fallback-tbl" style="margin-top:8px;">
+                            <thead><tr><th scope="col">#</th><th scope="col">Estado</th><th scope="col">Mensaje</th></tr></thead>
+                            <tbody>
+                                @foreach (var e in Model.Ejecuciones.Where(e => !string.IsNullOrWhiteSpace(e.Mensaje)))
+                                {
+                                    <tr>
+                                        <td>@e.EjecucionId</td>
+                                        <td><span class="badge-estado @e.ClaseBadge">@e.Estado</span></td>
+                                        <td style="font-size:0.78rem; color:var(--text-2);">@e.Mensaje</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </details>
+                }
+            </article>
+        }
+
+        <!-- Footer -->
+        <footer class="page-foot" role="contentinfo">
+            <span>Fuente: <strong>ventas_staging.ctrl_ejecuciones_etl</strong></span>
+            <span>·</span>
+            <span>Vista: <code>vw_ejecuciones_etl</code> en <strong>ventas_analitico</strong></span>
+            <span>·</span>
+            <span>Acceso: <strong>dashboard_usuario</strong> (solo lectura)</span>
+        </footer>
+
+    </main>
+
+</div>
+}
+
+</body>
+</html>

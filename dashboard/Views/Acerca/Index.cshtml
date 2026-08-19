@@ -1,0 +1,249 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Información sobre el proyecto Sistema de Análisis de Ventas ETL." />
+    <title>Acerca de — Ventas ETL</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+</head>
+<body>
+
+<div class="app-shell-2col">
+
+    <!-- Topbar móvil -->
+    <div class="mobile-top">
+        <div class="brand-ico" aria-hidden="true"><i class="bi bi-bar-chart-fill" style="color:#fff;"></i></div>
+        <span>Ventas ETL</span>
+        <span class="mobile-top-right">Acerca de</span>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" aria-label="Navegación principal">
+        <div class="sidebar-brand">
+            <div class="brand-ico" aria-hidden="true"><i class="bi bi-bar-chart-fill" style="color:#fff;"></i></div>
+            <div class="brand-name">Ventas ETL</div>
+        </div>
+
+        <div class="sb-label">Menú</div>
+        <nav class="sidebar-nav">
+            <a class="nav-it" href="/Ventas">
+                <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i> Dashboard
+            </a>
+            <a class="nav-it" href="/Reporte">
+                <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Reporte
+            </a>
+            <a class="nav-it" href="/Productos">
+                <i class="bi bi-box-seam" aria-hidden="true"></i> Productos
+            </a>
+            <a class="nav-it" href="/Clientes">
+                <i class="bi bi-people" aria-hidden="true"></i> Clientes
+            </a>
+        </nav>
+
+        <div class="sb-label">Sistema</div>
+        <nav class="sidebar-nav">
+            <a class="nav-it" href="/Configuracion">
+                <i class="bi bi-gear" aria-hidden="true"></i> Configuración
+            </a>
+            <a class="nav-it active" href="/Acerca" aria-current="page">
+                <i class="bi bi-info-circle" aria-hidden="true"></i> Acerca de
+            </a>
+        </nav>
+
+        <div class="sb-foot">
+            <div class="sb-foot-title">ETL Analytics</div>
+            <div class="sb-foot-sub">v1.0 · .NET 8</div>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content" role="main">
+
+        <header class="page-head">
+            <div>
+                <h1>Sistema de Análisis de Ventas con Proceso ETL</h1>
+                <p class="sub">Pipeline ETL local en .NET 8 — diseñado para portfolio académico</p>
+            </div>
+            <div class="head-right">
+                <span class="tech-badge">.NET 8 · MySQL · Chart.js</span>
+            </div>
+        </header>
+
+        <!-- Descripción general -->
+        <article class="chart-card">
+            <div class="chart-title" style="margin-bottom:10px;">¿Qué hace este sistema?</div>
+            <p style="font-size:0.88rem; color:var(--text-2); line-height:1.7; margin:0;">
+                Parte de una base transaccional normalizada (<code>ventas_oltp</code>, 3FN), la carga en una base de staging, aplica
+                validaciones y transformaciones, y mueve los datos limpios a una base analítica con esquema estrella. El origen es
+                configurable: el ETL puede extraer del OLTP o de los CSV. Una API REST local y una base MySQL separada actúan como
+                fuentes adicionales. El resultado se visualiza en este dashboard con KPIs y gráficos. Todo corre localmente: no hay
+                servicios cloud, no hay autenticación y no hay configuración avanzada de infraestructura.
+            </p>
+        </article>
+
+        <!-- Stack -->
+        <article class="chart-card">
+            <div class="chart-title" style="margin-bottom:14px;">Stack técnico</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:10px;">
+
+                @foreach (var item in new[] {
+                    new { ico = "bi-cpu", titulo = ".NET 8 Worker Service", desc = "Pipeline ETL como background service con DI y logging estructurado" },
+                    new { ico = "bi-layout-sidebar", titulo = "ASP.NET Core MVC", desc = "Dashboard web (puerto 5238) y API REST local (puerto 5100)" },
+                    new { ico = "bi-database", titulo = "MySQL 8.0", desc = "Bases separadas por capa: transaccional (OLTP), staging y analítico" },
+                    new { ico = "bi-bar-chart-line", titulo = "Chart.js 4", desc = "Gráficos de línea, barras y dona en el dashboard" },
+                    new { ico = "bi-file-earmark-spreadsheet", titulo = "CsvHelper 33", desc = "Lectura de CSV con mapeo explícito inglés → español" },
+                    new { ico = "bi-check2-circle", titulo = "xUnit · 44 tests", desc = "Tests unitarios y de integración sin dependencia de base de datos" },
+                    new { ico = "bi-github", titulo = "GitHub Actions", desc = "CI con build + test en ubuntu-latest en cada push" },
+                    new { ico = "bi-file-earmark-code", titulo = "Swagger / OpenAPI", desc = "Documentación interactiva de la API local en /swagger" },
+                })
+                {
+                    <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--r-sm); padding:12px 14px;">
+                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                            <i class="bi @item.ico" style="color:var(--blue); font-size:1rem;" aria-hidden="true"></i>
+                            <span style="font-size:0.82rem; font-weight:700; color:var(--text);">@item.titulo</span>
+                        </div>
+                        <p style="font-size:0.75rem; color:var(--text-3); margin:0; line-height:1.5;">@item.desc</p>
+                    </div>
+                }
+            </div>
+        </article>
+
+        <!-- Arquitectura -->
+        <article class="chart-card">
+            <div class="chart-title" style="margin-bottom:14px;">Arquitectura del pipeline</div>
+            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.82rem;">
+
+                @foreach (var (label, desc, last) in new[] {
+                    ("ventas_oltp", "transaccional 3FN (origen)", false),
+                    ("Extracción + fusión", "OLTP o CSV · API y BD externa", false),
+                    ("ventas_staging", "datos crudos por lotes de 1 000", false),
+                    ("Transformación", "validación, normalización, Total = Cantidad × Precio", false),
+                    ("ventas_analitico", "esquema estrella + 8 vistas SQL", false),
+                    ("Dashboard :5238", "KPIs + gráficos", true),
+                })
+                {
+                    <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--r-sm); padding:8px 12px; min-width:120px;">
+                        <div style="font-weight:700; color:var(--text); margin-bottom:2px;">@label</div>
+                        <div style="font-size:0.7rem; color:var(--text-3);">@desc</div>
+                    </div>
+                    @if (!last)
+                    {
+                        <i class="bi bi-arrow-right" style="color:var(--text-3); flex-shrink:0;" aria-hidden="true"></i>
+                    }
+                }
+            </div>
+        </article>
+
+        <!-- Decisiones técnicas -->
+        <article class="chart-card">
+            <div class="chart-title" style="margin-bottom:14px;">Decisiones de diseño</div>
+            <div class="tbl-scroll">
+                <table class="data-tbl" aria-label="Decisiones técnicas del proyecto">
+                    <thead>
+                        <tr>
+                            <th scope="col">Decisión</th>
+                            <th scope="col">Justificación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="font-weight:600; white-space:nowrap;">Bases separadas por capa</td>
+                            <td style="font-size:0.82rem; color:var(--text-2);">Transaccional (<code>ventas_oltp</code>, 3FN), staging y analítico son bases distintas. <code>dashboard_usuario</code> tiene SELECT solo sobre <code>ventas_analitico</code>: no ve OLTP ni staging, ni escribe nada.</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600; white-space:nowrap;">Total recalculado</td>
+                            <td style="font-size:0.82rem; color:var(--text-2);">El campo <code>TotalPrice</code> del CSV puede estar desactualizado. El precio oficial es <code>dim_productos.precio</code>. Las discrepancias se reportan sin rechazar el registro.</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600; white-space:nowrap;">Vista base centralizada</td>
+                            <td style="font-size:0.82rem; color:var(--text-2);"><code>vw_detalle_ventas_validas</code> aplica el filtro Shipped/Delivered una sola vez. Cambiar la regla de negocio significa modificar un solo lugar.</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600; white-space:nowrap;">Worker Service</td>
+                            <td style="font-size:0.82rem; color:var(--text-2);">Inyección de dependencias, logging estructurado y configuración externalizada sin código adicional. El mismo patrón que se usa en .NET para background jobs en producción.</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600; white-space:nowrap;">INSERT IGNORE</td>
+                            <td style="font-size:0.82rem; color:var(--text-2);">Permite re-ejecutar el ETL sin duplicar datos ya cargados. La idempotencia aquí significa "no duplicar", no "actualizar".</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600; white-space:nowrap;">Batch de 1 000 registros</td>
+                            <td style="font-size:0.82rem; color:var(--text-2);">Para 100 000 registros, 100 transacciones de 1 000 son órdenes de magnitud más rápidas que 100 000 inserciones individuales. Tamaño configurable en <code>appsettings.json</code>.</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600; white-space:nowrap;">Rangos de IDs por fuente</td>
+                            <td style="font-size:0.82rem; color:var(--text-2);">CSV: 1–5 000, BD externa: 80 001+, API: 90 001+. La fusión no necesita remapear IDs ni hacer lookups adicionales.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+
+        <!-- Limitaciones honestas -->
+        <article class="chart-card">
+            <div class="chart-title" style="margin-bottom:14px;">Limitaciones y alcance real</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:10px;">
+
+                @foreach (var (ico, titulo, desc) in new[] {
+                    ("bi-hdd-network", "No es producción real", "Sin autenticación, sin scheduler automático, sin caché, sin HTTPS obligatorio. El foco está en la lógica del pipeline, no en infraestructura."),
+                    ("bi-plug", "API local, no proveedor externo", "src/ApiVentas es una Minimal API del mismo proyecto. El patrón de integración (HttpClient, degradación) es real; los datos son de ejemplo."),
+                    ("bi-server", "Base externa local", "ventas_externa es una base MySQL en el mismo servidor, no un sistema corporativo. La integración (conexión separada, credenciales distintas) funciona igual que si fuera externa."),
+                    ("bi-clock-history", "Dashboard sin actualización automática", "Después de ejecutar el ETL hay que recargar la página. No hay WebSockets ni polling implementado."),
+                    ("bi-database-x", "SQL Server sin ejecución verificada", "Los scripts en sql/sqlserver/ tienen la estructura equivalente a MySQL, pero no han sido ejecutados contra un servidor SQL Server real en este entorno."),
+                })
+                {
+                    <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--r-sm); padding:12px 14px;">
+                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                            <i class="bi @ico" style="color:var(--amber); font-size:1rem;" aria-hidden="true"></i>
+                            <span style="font-size:0.82rem; font-weight:700; color:var(--text);">@titulo</span>
+                        </div>
+                        <p style="font-size:0.75rem; color:var(--text-3); margin:0; line-height:1.5;">@desc</p>
+                    </div>
+                }
+            </div>
+        </article>
+
+        <!-- Navegación rápida -->
+        <article class="chart-card">
+            <div class="chart-title" style="margin-bottom:14px;">Explorar el dashboard</div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                @foreach (var (href, ico, titulo, desc) in new[] {
+                    ("/Ventas",   "bi-grid-1x2-fill",      "Dashboard",  "KPIs, gráficos de ventas y distribución de órdenes"),
+                    ("/Reporte",  "bi-file-earmark-text",  "Reporte",    "Historial de ejecuciones del pipeline ETL"),
+                    ("/Productos","bi-box-seam",            "Productos",  "Catálogo con ventas confirmadas por producto"),
+                    ("/Clientes", "bi-people",              "Clientes",   "Base de clientes con ingresos por cliente"),
+                })
+                {
+                    <a href="@href" style="display:flex; align-items:flex-start; gap:10px; text-decoration:none;
+                                           background:var(--bg); border:1px solid var(--border);
+                                           border-radius:var(--r-sm); padding:12px 14px; min-width:180px; flex:1;">
+                        <i class="bi @ico" style="color:var(--blue); font-size:1.2rem; margin-top:2px; flex-shrink:0;" aria-hidden="true"></i>
+                        <div>
+                            <div style="font-size:0.85rem; font-weight:700; color:var(--text);">@titulo</div>
+                            <div style="font-size:0.73rem; color:var(--text-3); margin-top:2px; line-height:1.4;">@desc</div>
+                        </div>
+                    </a>
+                }
+            </div>
+        </article>
+
+        <!-- Footer -->
+        <footer class="page-foot" role="contentinfo">
+            <span>Proyecto académico · Uso local</span>
+            <span>·</span>
+            <span>Sin licencia definida</span>
+            <span>·</span>
+            <span><a href="https://github.com/DmeshellHeredia/Analisis-ventas-ETL" style="color:var(--blue);">GitHub</a></span>
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

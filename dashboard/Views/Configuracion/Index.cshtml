@@ -1,0 +1,210 @@
+@model Dashboard.Models.EstadoSistemaViewModel
+@{
+    Layout = null;
+    var componentes = new[] { Model.BaseDatos, Model.VistasSql, Model.ApiLocal, Model.BaseExterna };
+    int okCount = componentes.Count(c => c.Ok == true);
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Estado del sistema — solo lectura, sin exposición de credenciales." />
+    <title>Configuración — Ventas ETL</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+</head>
+<body>
+
+<div class="app-shell-2col">
+
+    <!-- Topbar móvil -->
+    <div class="mobile-top">
+        <div class="brand-ico" aria-hidden="true"><i class="bi bi-bar-chart-fill" style="color:#fff;"></i></div>
+        <span>Ventas ETL</span>
+        <span class="mobile-top-right">Configuración</span>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" aria-label="Navegación principal">
+        <div class="sidebar-brand">
+            <div class="brand-ico" aria-hidden="true"><i class="bi bi-bar-chart-fill" style="color:#fff;"></i></div>
+            <div class="brand-name">Ventas ETL</div>
+        </div>
+
+        <div class="sb-label">Menú</div>
+        <nav class="sidebar-nav">
+            <a class="nav-it" href="/Ventas">
+                <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i> Dashboard
+            </a>
+            <a class="nav-it" href="/Reporte">
+                <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Reporte
+            </a>
+            <a class="nav-it" href="/Productos">
+                <i class="bi bi-box-seam" aria-hidden="true"></i> Productos
+            </a>
+            <a class="nav-it" href="/Clientes">
+                <i class="bi bi-people" aria-hidden="true"></i> Clientes
+            </a>
+        </nav>
+
+        <div class="sb-label">Sistema</div>
+        <nav class="sidebar-nav">
+            <a class="nav-it active" href="/Configuracion" aria-current="page">
+                <i class="bi bi-gear" aria-hidden="true"></i> Configuración
+            </a>
+            <a class="nav-it" href="/Acerca">
+                <i class="bi bi-info-circle" aria-hidden="true"></i> Acerca de
+            </a>
+        </nav>
+
+        <div class="sb-foot">
+            <div class="sb-foot-title">ETL Analytics</div>
+            <div class="sb-foot-sub">
+                Estado: @okCount/3 componentes OK
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content" role="main">
+
+        <header class="page-head">
+            <div>
+                <h1>Estado del sistema</h1>
+                <p class="sub">Vista de solo lectura · Sin edición · Sin exposición de credenciales</p>
+            </div>
+            <div class="head-right">
+                <span class="tech-badge">Consultado: @Model.FechaConsulta.ToString("HH:mm:ss")</span>
+            </div>
+        </header>
+
+        <!-- Cards de estado por componente -->
+        <section aria-label="Estado de componentes del sistema">
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px;">
+                @foreach (var c in componentes)
+                {
+                    <div class="chart-card" style="padding:18px;">
+                        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                            <div style="width:36px; height:36px; background:var(--bg); border:1px solid var(--border);
+                                        border-radius:var(--r-sm); display:grid; place-items:center; flex-shrink:0;">
+                                <i class="bi @c.Icono" style="font-size:1rem; color:var(--blue);" aria-hidden="true"></i>
+                            </div>
+                            <div>
+                                <div style="font-size:0.82rem; font-weight:700; color:var(--text);">@c.Nombre</div>
+                                <span class="badge-estado @c.ClaseBadge">@c.Etiqueta</span>
+                            </div>
+                        </div>
+                        <p style="font-size:0.75rem; color:var(--text-2); margin:0; line-height:1.5;">@c.Mensaje</p>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <!-- Información de conexión (sin secretos) -->
+        <article class="chart-card">
+            <div class="chart-title" style="margin-bottom:14px;">Conexión a la base analítica</div>
+            <p style="font-size:0.78rem; color:var(--text-3); margin-bottom:12px;">
+                Solo se muestran servidor, base de datos y usuario. La contraseña nunca se expone en esta pantalla.
+            </p>
+            <div class="tbl-scroll">
+                <table class="data-tbl" aria-label="Información de conexión sin credenciales">
+                    <thead>
+                        <tr>
+                            <th scope="col">Parámetro</th>
+                            <th scope="col">Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="font-weight:600;">Servidor</td>
+                            <td><code>@Model.ServidorBd</code></td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600;">Base de datos</td>
+                            <td><code>@Model.NombreBd</code></td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600;">Usuario</td>
+                            <td><code>@Model.UsuarioBd</code></td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600;">Contraseña</td>
+                            <td style="color:var(--text-3); font-style:italic;">no expuesta</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600;">Permisos del usuario</td>
+                            <td style="font-size:0.82rem; color:var(--text-2);">SELECT sobre <code>ventas_analitico.*</code> — solo lectura</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+
+        <!-- API local -->
+        <article class="chart-card">
+            <div class="chart-title" style="margin-bottom:14px;">API REST local</div>
+            <div class="tbl-scroll">
+                <table class="data-tbl" aria-label="Información de la API local">
+                    <thead>
+                        <tr>
+                            <th scope="col">Parámetro</th>
+                            <th scope="col">Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="font-weight:600;">URL base</td>
+                            <td><code>@Model.UrlApi</code></td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600;">Swagger UI</td>
+                            <td><a href="@(Model.UrlApi)/swagger" target="_blank" style="color:var(--blue);">@(Model.UrlApi)/swagger</a></td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600;">Tipo</td>
+                            <td style="font-size:0.82rem; color:var(--text-2);">ASP.NET Core Minimal API — solo lectura (GET)</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600;">Estado</td>
+                            <td><span class="badge-estado @Model.ApiLocal.ClaseBadge">@Model.ApiLocal.Etiqueta</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            @if (Model.ApiLocal.Ok == false)
+            {
+                <div style="margin-top:10px; padding:10px 12px; background:#fef3c7; border-radius:var(--r-sm);
+                            font-size:0.78rem; color:#92400e;">
+                    Para activar la API: <code>cd src/ApiVentas &amp;&amp; dotnet run</code>
+                </div>
+            }
+        </article>
+
+        <!-- Nota de seguridad -->
+        <article class="chart-card" style="background:#f8fafc;">
+            <div style="display:flex; gap:10px; align-items:flex-start;">
+                <i class="bi bi-shield-check" style="color:var(--green); font-size:1.2rem; flex-shrink:0; margin-top:2px;" aria-hidden="true"></i>
+                <div>
+                    <div style="font-size:0.85rem; font-weight:700; color:var(--text); margin-bottom:4px;">Esta pantalla es de solo lectura</div>
+                    <p style="font-size:0.78rem; color:var(--text-2); margin:0; line-height:1.6;">
+                        No se exponen contraseñas ni cadenas de conexión completas. No se permite editar ningún parámetro desde la UI.
+                        Las credenciales reales están en <code>appsettings.json</code> (excluido del repositorio por <code>.gitignore</code>).
+                        El usuario <code>dashboard_usuario</code> tiene permisos de solo lectura y no puede modificar ninguna tabla.
+                    </p>
+                </div>
+            </div>
+        </article>
+
+        <footer class="page-foot" role="contentinfo">
+            <span>Estado consultado: <strong>@Model.FechaConsulta.ToString("yyyy-MM-dd HH:mm:ss")</strong></span>
+            <span>·</span>
+            <span>Solo lectura · Sin edición · Sin secretos expuestos</span>
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>
